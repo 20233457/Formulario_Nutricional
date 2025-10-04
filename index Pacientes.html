@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <main class="d-flex flex-nowrap">
+<div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark" style="width: 280px; min-height: 100vh;"> 
+</a> <hr> <ul class="nav nav-pills flex-column mb-auto position-sticky top-0"> 
+
+<li class="nav-item"> <a href="index.html" class="nav-link text-white" aria-current="page"> <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true"><use xlink:href="#home"></use></svg>
+Formulario
+
+</a> </li> <li class="nav-item"> <a href="index Pacientes.html" class="nav-link text-white"> <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true"></svg>
+Pacientes
+
+</a> </li> <li class="nav-item"> <a href="index donaciones.html" class="nav-link text-white"> <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true"><use xlink:href="#table"></use></svg>
+Donaciones
+
+</a> </li> <li class="nav-item"> <a href="index sobre nosotros.html" class="nav-link text-white"> <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true"><use xlink:href="#grid"></use></svg>
+Sobre Nosotros
+
+</a> </li> </ul> </div>
+    <div class="container px-4 py-4" id="main">
+
+
+  <meta charset="UTF-8">
+  <title>Resultados de Pacientes</title>
+    <link rel="stylesheet" href="styles.css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <div class="container">
+        <header class="py-3 mb-4 border-bottom"> 
+            <div class="container d-flex flex-wrap justify-content-center"> 
+                <h1>Pacientes</h1>
+            </div> 
+        </header>
+    </div> 
+    
+</head>
+<body>
+
+<div class="row mb-3 text-left justify-content-center">
+    <div class="col-md-8 themed-grid-col">
+        <h2>Lista de Pacientes</h2>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Sexo</th>
+                    <th>Peso (kg)</th>
+                    <th>Altura (cm)</th>
+                    <th>Cintura (cm)</th>
+                    <th>BMI</th>
+                    <th>Riesgo Cardiovascular</th>
+                </tr>
+            </thead>
+            <tbody id="pacientes-lista">
+                <!-- Los datos de los pacientes se agregarán aquí dinámicamente -->
+            </tbody>
+        </table>
+
+<!-- Botones generales arriba de la tabla (opcional y visible) -->
+<div class="container mb-3">
+  <div class="d-flex gap-2">
+    <button id="btn-descargar-json" class="btn btn-primary">Descargar JSON (todos)</button>
+    <button id="btn-capturar-tabla" class="btn btn-outline-secondary">Capturar Tabla (PNG)</button>
+  </div>
+</div>
+
+<!-- Librería para capturas -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+// ===== Leer pacientes guardados del navegador =====
+function getPacientes() {
+  return JSON.parse(localStorage.getItem("pacientes") || "[]");
+}
+
+// ===== Pintar tabla =====
+const tbody = document.getElementById("pacientes-lista");
+const pacientes = getPacientes();
+
+function td(v) { return `<td>${v ?? ""}</td>`; }
+
+function renderTabla() {
+  tbody.innerHTML = "";
+  pacientes.forEach(p => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = p.id || ""; // por si en el futuro agregas id
+    tr.innerHTML = `
+      ${td(p.nombre)}
+      ${td(p.edad)}
+      ${td(p.sexo)}
+      ${td(p.peso)}
+      ${td(p.altura)}
+      ${td(p.cintura)}
+      ${td(p.imc)}
+      ${td(p.riesgo || "")}
+      <td class="text-nowrap">
+        <button class="btn btn-sm btn-outline-primary me-1" data-accion="descargar-json">JSON</button>
+        <button class="btn btn-sm btn-outline-secondary" data-accion="capturar-fila">PNG</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+renderTabla();
+
+// ===== Descargar JSON helper =====
+function descargarJSON(nombreArchivo, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ===== Capturar elemento como PNG =====
+async function capturarElementoPNG(el, nombreArchivo) {
+  const canvas = await html2canvas(el);
+  const url = canvas.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo;
+  a.click();
+}
+
+// ===== Botones generales (todos) =====
+document.getElementById("btn-descargar-json")?.addEventListener("click", () => {
+  descargarJSON("pacientes.json", pacientes);
+});
+
+document.getElementById("btn-capturar-tabla")?.addEventListener("click", () => {
+  const tabla = document.querySelector("table.table");
+  capturarElementoPNG(tabla, "tabla_pacientes.png");
+});
+
+// ===== Acciones por fila (uno) =====
+tbody.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  const tr = btn.closest("tr");
+  const idx = Array.from(tbody.children).indexOf(tr);
+  const paciente = pacientes[idx];
+  if (!paciente) return;
+
+  const accion = btn.dataset.accion;
+  if (accion === "descargar-json") {
+    const nombre = (paciente.nombre || "paciente").toString().trim().replace(/\s+/g,"_");
+    descargarJSON(`paciente_${nombre}.json`, paciente);
+  } else if (accion === "capturar-fila") {
+    // Clonamos una mini tabla con solo esa fila para que se vea completa en la captura
+    const temp = document.createElement("table");
+    temp.className = "table table-striped bg-white";
+    const thead = document.querySelector("table.table thead").cloneNode(true);
+    const tb = document.createElement("tbody");
+    tb.appendChild(tr.cloneNode(true));
+    temp.appendChild(thead);
+    temp.appendChild(tb);
+    temp.style.position = "fixed";
+    temp.style.left = "-9999px";
+    document.body.appendChild(temp);
+    capturarElementoPNG(temp, `paciente_${(paciente.nombre||"paciente").toString().trim().replace(/\s+/g,"_")}.png`)
+      .finally(() => temp.remove());
+  }
+});
+</script>
+
+</body>
+</html>

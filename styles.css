@@ -1,0 +1,61 @@
+body {
+        font-family: Arial, sans-serif;
+        margin: 30px;
+        }
+
+        h1 {
+        text-align: center;
+        color: #007BFF;
+        }
+
+        form {
+        max-width: 400px;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        justify-self: center;
+        }
+        label {
+        display: block;
+        margin-top: 10px;
+        }
+        input, select, button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        }
+        #resultado {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #007BFF;
+        border-radius: 8px;
+        background: #f1faff;
+        }
+    
+        h2 {
+        color: #007BFF;
+        text-align: center;
+        border: #ccc solid 1px transparent;
+        }
+
+        .nav-item {
+         border: 2px solid transparent;   /* borde invisible por defecto */
+         border-radius: 5px;              /* esquinas redondeadas */
+         transition: all 0.3s ease;       /* animación suave */
+         padding: 4px 8px;                /* espacio justo alrededor del texto */
+         display: inline-block;           /* se ajusta solo al texto */
+        }
+
+        /* Hover (cuando pasas el mouse) */
+        .nav-item:hover {
+         border-color: #0d6efd;           /* azul Bootstrap */
+         color: #0d6efd;                  /* texto azul */
+         background-color: transparent;   /* sin llenar todo el ancho */
+        }
+
+        /* Activo (el que está seleccionado) */
+        .nav-item.active {
+         border-color: #0d6efd;
+         background-color: #0d6efd;
+         color: #fff !important;
+        }
